@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>hydra · onion edition</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>hydra</h1>
+    <p>console for thc-hydra · onion edition</p>
+  </div>
+  <div class="top-meta">
+    <span class="pill" id="version-pill">hydra</span>
+    <span class="pill subtle" id="bind-pill">127.0.0.1</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel form-panel">
+    <div class="panel-head">
+      <h2>Attack</h2>
+      <div class="head-actions">
+        <button type="button" class="ghost sm" id="import-btn" title="Turn an existing hydra command into a form">paste command</button>
+        <button type="button" class="ghost sm" id="reset-btn" title="Reset the form to defaults">reset</button>
+      </div>
+    </div>
+
+    <form id="attack-form" autocomplete="off" spellcheck="false">
+      <div class="block">
+        <div class="block-head"><span class="num">01</span><h3>Target</h3></div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Service</span>
+            <input id="service-filter" placeholder="filter services…" class="sub-input" autocomplete="off">
+            <select id="service"></select>
+          </label>
+          <label class="field">
+            <span>Port <em>optional</em></span>
+            <input id="port" inputmode="numeric" placeholder="default">
+          </label>
+        </div>
+
+        <label class="field" id="host-field">
+          <span>Host <em>IP, hostname, or URL — resolved to an IP</em></span>
+          <div class="file-row">
+            <input id="host" placeholder="192.168.1.10 or https://target/path" autocapitalize="off">
+            <button type="button" class="browse" id="resolve-btn" title="Resolve a URL or hostname to an IP">resolve</button>
+          </div>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="use-targets">
+          <span>Multiple targets from a file <code>-M</code></span>
+        </label>
+
+        <div class="file-row hidden" id="targets-row">
+          <input id="targets_file" placeholder="/path/to/hosts.txt">
+          <button type="button" class="browse" data-browse="targets_file">browse</button>
+        </div>
+
+        <p class="hint" id="target-hint">—</p>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span class="num">02</span><h3>Credentials</h3></div>
+
+        <div class="subfield">
+          <div class="subfield-head">
+            <span>Login</span>
+            <div class="seg" id="seg-login">
+              <input type="radio" id="lm-single" name="login_mode" value="single" checked>
+              <label for="lm-single">single</label>
+              <input type="radio" id="lm-file" name="login_mode" value="file">
+              <label for="lm-file">list</label>
+              <input type="radio" id="lm-none" name="login_mode" value="none">
+              <label for="lm-none">none</label>
+            </div>
+          </div>
+          <div class="seg-panel" data-panel="login:single">
+            <input id="login" placeholder="root" autocapitalize="off">
+          </div>
+          <div class="seg-panel hidden" data-panel="login:file">
+            <div class="file-row">
+              <input id="login_file" placeholder="/usr/share/wordlists/…/usernames.txt">
+              <button type="button" class="browse" data-browse="login_file">browse</button>
+            </div>
+            <p class="file-meta" data-meta="login_file"></p>
+            <div class="quick-inline" id="quick-login"></div>
+          </div>
+          <div class="seg-panel hidden" data-panel="login:none">
+            <p class="hint">No username is sent (useful for some modules).</p>
+          </div>
+        </div>
+
+        <div class="subfield">
+          <div class="subfield-head">
+            <span>Password</span>
+            <div class="seg" id="seg-pass">
+              <input type="radio" id="pm-single" name="pass_mode" value="single" checked>
+              <label for="pm-single">single</label>
+              <input type="radio" id="pm-file" name="pass_mode" value="file">
+              <label for="pm-file">list</label>
+              <input type="radio" id="pm-brute" name="pass_mode" value="brute">
+              <label for="pm-brute">brute</label>
+              <input type="radio" id="pm-combo" name="pass_mode" value="combo">
+              <label for="pm-combo">combo</label>
+            </div>
+          </div>
+
+          <div class="seg-panel" data-panel="pass:single">
+            <input id="password" placeholder="toor" autocomplete="off">
+            <div class="quick-inline" id="cred-presets">
+              <span class="qi-label">presets:</span>
+              <button type="button" data-user="admin" data-pass="admin">admin:admin</button>
+              <button type="button" data-user="root" data-pass="root">root:root</button>
+              <button type="button" data-user="root" data-pass="toor">root:toor</button>
+              <button type="button" data-user="admin" data-pass="">admin:(empty)</button>
+            </div>
+          </div>
+
+          <div class="seg-panel hidden" data-panel="pass:file">
+            <div class="file-row">
+              <input id="password_file" placeholder="/usr/share/wordlists/rockyou.txt">
+              <button type="button" class="browse" data-browse="password_file">browse</button>
+            </div>
+            <p class="file-meta" data-meta="password_file"></p>
+            <div class="quick-inline" id="quick-pass"></div>
+          </div>
+
+          <div class="seg-panel hidden" data-panel="pass:brute">
+            <div class="grid-3">
+              <label class="field"><span>Min length</span><input id="brute_min" type="number" min="1" max="64" value="1"></label>
+              <label class="field"><span>Max length</span><input id="brute_max" type="number" min="1" max="64" value="4"></label>
+              <label class="field"><span>Extra chars</span><input id="brute_custom" placeholder="abc" autocapitalize="off"></label>
+            </div>
+            <div class="charset" id="charset-boxes">
+              <label class="chip"><input type="checkbox" name="charset" value="a" checked><span>a-z</span></label>
+              <label class="chip"><input type="checkbox" name="charset" value="A"><span>A-Z</span></label>
+              <label class="chip"><input type="checkbox" name="charset" value="1" checked><span>0-9</span></label>
+              <label class="chip"><input type="checkbox" name="charset" value="s"><span>!@#$</span></label>
+            </div>
+          </div>
+
+          <div class="seg-panel hidden" data-panel="pass:combo">
+            <div class="file-row">
+              <input id="combo_file" placeholder="/path/to/login:pass.txt">
+              <button type="button" class="browse" data-browse="combo_file">browse</button>
+            </div>
+            <p class="file-meta" data-meta="combo_file"></p>
+            <div class="quick-inline" id="quick-combo"></div>
+          </div>
+        </div>
+      </div>
+
+      <details class="block advanced" id="advanced">
+        <summary><span class="num">03</span><h3>Advanced</h3><span class="chev">›</span></summary>
+        <div class="adv-body">
+          <div class="grid-2">
+            <label class="field"><span>Tasks <code>-t</code></span><input id="tasks" type="number" min="1" max="256" value="16"></label>
+            <label class="field"><span>Timeout <code>-w</code></span><input id="timeout" type="number" min="1" max="3600" placeholder="30"></label>
+          </div>
+          <label class="field"><span>Module options <code>-m</code></span><input id="module_opts" placeholder="e.g. OPT:value" autocapitalize="off"></label>
+          <label class="field"><span>Proxy <em>optional</em></span><input id="proxy" placeholder="socks5://127.0.0.1:9050 or http://host:8080" autocapitalize="off"></label>
+
+          <div class="adv-label">Try these logins too <code>-e</code></div>
+          <div class="toggles">
+            <label class="check"><input type="checkbox" id="e-null"><span>null password</span></label>
+            <label class="check"><input type="checkbox" id="e-same"><span>login as password</span></label>
+            <label class="check"><input type="checkbox" id="e-reverse"><span>reversed login</span></label>
+          </div>
+
+          <div class="toggles">
+            <label class="check"><input type="checkbox" id="exit-fast"><span>stop on first hit <code>-f</code></span></label>
+            <label class="check"><input type="checkbox" id="loop-users"><span>loop users <code>-u</code></span></label>
+            <label class="check"><input type="checkbox" id="ssl"><span>SSL <code>-S</code></span></label>
+            <label class="check"><input type="checkbox" id="verbose"><span>verbose <code>-V</code></span></label>
+          </div>
+
+          <label class="field"><span>Label <em>optional</em></span><input id="label" placeholder="lab box · ssh audit"></label>
+        </div>
+      </details>
+
+      <div class="cmdbar">
+        <div class="cmd-main">
+          <span class="prompt">$</span>
+          <code id="cmd-preview">hydra …</code>
+          <button type="button" class="ghost icon" id="copy-cmd" title="Copy command">copy</button>
+        </div>
+        <p class="cmd-error hidden" id="cmd-error"></p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="start-btn">start attack</button>
+        <span class="actions-hint">runs locally · hydra is invoked on this host</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel output-panel">
+    <div class="panel-head">
+      <h2>Output <span class="job-ref" id="job-ref"></span></h2>
+      <div class="head-actions">
+        <span class="status-pill idle" id="status-pill">idle</span>
+        <button type="button" class="ghost sm hidden" id="restore-btn" title="Resume the saved session">restore</button>
+        <button type="button" class="ghost sm hidden" id="download-btn" title="Download output log">log</button>
+        <button type="button" class="danger sm hidden" id="stop-btn">stop</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat"><span class="k">elapsed</span><span class="v" id="stat-elapsed">—</span></div>
+      <div class="stat"><span class="k">tries</span><span class="v" id="stat-tries">—</span></div>
+      <div class="stat"><span class="k">rate</span><span class="v" id="stat-rate">—</span></div>
+      <div class="stat"><span class="k">to go</span><span class="v" id="stat-left">—</span></div>
+      <div class="stat accent"><span class="k">found</span><span class="v" id="stat-found">0</span></div>
+    </div>
+    <div class="progress"><span id="progress-fill"></span></div>
+
+    <div class="console-wrap">
+      <div class="console-bar">
+        <span id="console-title">hydra output</span>
+        <button type="button" class="ghost tiny" id="scroll-btn" title="Follow output">follow</button>
+      </div>
+      <pre class="console" id="console"><span class="muted">No job yet. Configure an attack on the left and hit start.</span></pre>
+    </div>
+
+    <div class="found-block hidden" id="found-block">
+      <div class="found-head">
+        <h3>Valid credentials <span class="count" id="found-count">0</span></h3>
+        <div class="head-actions">
+          <button type="button" class="ghost sm" id="copy-found">copy all</button>
+          <button type="button" class="ghost sm" id="save-found">save</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="found-table">
+          <thead><tr><th>service</th><th>host</th><th>login</th><th>password</th><th></th></tr></thead>
+          <tbody id="found-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="panel history-panel">
+  <div class="panel-head">
+    <h2>History</h2>
+    <span class="hint" id="history-hint"></span>
+  </div>
+  <div class="table-scroll">
+    <table class="history-table">
+      <thead>
+        <tr><th>run</th><th>status</th><th>found</th><th>started</th><th>duration</th><th></th></tr>
+      </thead>
+      <tbody id="history-body">
+        <tr class="empty-row"><td colspan="6">No runs yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>hydra console · onion edition</span>
+  <span>Only test systems you own or have written permission to assess.</span>
+</footer>
+
+<dialog id="file-dialog" class="dialog">
+  <div class="dialog-head">
+    <h3>Choose a file</h3>
+    <button type="button" class="ghost icon" data-close>close</button>
+  </div>
+  <div class="quick" id="quick-lists"></div>
+  <div class="fs-bar">
+    <button type="button" class="ghost icon" id="fs-up" title="Up one level">up</button>
+    <code id="fs-path"></code>
+  </div>
+  <input id="fs-filter" class="fs-filter" placeholder="filter…" autocomplete="off">
+  <ul class="fs-list" id="fs-list"></ul>
+  <div class="dialog-foot">
+    <span id="fs-selected" class="hint"></span>
+    <div class="row">
+      <button type="button" class="ghost" data-close>cancel</button>
+      <button type="button" class="primary" id="fs-choose" disabled>select</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="import-dialog" class="dialog narrow">
+  <div class="dialog-head">
+    <h3>Paste a hydra command</h3>
+    <button type="button" class="ghost icon" data-close>close</button>
+  </div>
+  <p class="hint">Flags and target are mapped into the form. Anything unsupported is ignored.</p>
+  <textarea id="import-text" rows="4" spellcheck="false" placeholder="hydra -l root -P /usr/share/wordlists/rockyou.txt ssh://10.0.0.5"></textarea>
+  <p class="cmd-error hidden" id="import-error"></p>
+  <div class="dialog-foot">
+    <span></span>
+    <div class="row">
+      <button type="button" class="ghost" data-close>cancel</button>
+      <button type="button" class="primary" id="import-go">load into form</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+[Unit]
+Description=hydra-onion — gated hydra console for Tor
+Documentation=file://@APP_DIR@/README.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=@RUN_USER@
+WorkingDirectory=@APP_DIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HYDRA_ONION_PORT=@PORT@
+Environment=HYDRA_ONION_CONF=@CONF_DIR@
+Environment=HYDRA_GUI_DATA=@DATA_DIR@
+Environment=HYDRA_GUI_DIR=@HYDRA_GUI_DIR@
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+ExecStart=/usr/bin/python3 @APP_DIR@/server.py
+Restart=on-failure
+RestartSec=2
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=@DATA_DIR@
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

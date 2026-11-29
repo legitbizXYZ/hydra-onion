@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydra-onion"
+version = "0.1.0"
+description = "Hardened Tor v3 onion service wrapper for hydra-gui with client authorization, CSP headers, read-only mode, and PGP operator verification."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "legit{biz} —research", email = "research@legitbiz.xyz" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://research.legitbiz.xyz"
+Source = "https://github.com/legitbizXYZ/hydra-onion"
+Issues = "https://github.com/legitbizXYZ/hydra-onion/issues"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

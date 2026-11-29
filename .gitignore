@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+pgp.asc
+pgp.fpr
+*.auth_private
+onions.json
